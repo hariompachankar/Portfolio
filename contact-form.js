@@ -1,26 +1,18 @@
 /* ============================================
    CONTACT FORM (MAILBOX) — Form Handler
-   Uses EmailJS to send actual emails via Gmail/Outlook
+   Sends messages through Web3Forms (https://web3forms.com)
    ============================================
-   SETUP INSTRUCTIONS (required once):
-   1. Go to https://www.emailjs.com and sign up (free - 200 emails/month)
-   2. In EmailJS dashboard:
-      a. "Email Services" → "Add New Service" → connect your Gmail/Outlook
-      b. "Email Templates" → "Create New Template" → design your email
-         - Use variables: {{name}}, {{email}}, {{message}}, {{reply_to}}
-      c. Go to "Account" → "API Keys" → copy your Public Key
-   3. Update the IDs below with YOUR values:
-      - YOUR_SERVICE_ID  (e.g. "service_abc123def")
-      - YOUR_TEMPLATE_ID (e.g. "template_xyz789")
-      - YOUR_PUBLIC_KEY  (e.g. "user_ABC123DEF456")
+   The access key is NOT stored in this file. It comes from
+   window.PORTFOLIO_CONFIG, defined in config.js (git-ignored).
+   - Local:  put WEB3FORMS_ACCESS_KEY=... in .env, then run
+             node scripts/write-config.js
+   - Deploy: add the repository secret WEB3FORMS_ACCESS_KEY; the
+             Pages workflow writes config.js before deploying.
    ============================================ */
 
-// ⚠️  REPLACE THESE WITH YOUR OWN EMAILJS CREDENTIALS
-const EMAILJS_CONFIG = {
-  serviceId: 'service_wr6vtvl',    // ← Your EmailJS Service ID
-  templateId: 'YOUR_TEMPLATE_ID',   // ← Your EmailJS Template ID
-  publicKey: 'YOUR_PUBLIC_KEY'      // ← Your EmailJS Public Key (API Key)
-};
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const REQUEST_TIMEOUT_MS = 15000;
+const LIMITS = { name: 100, email: 254, messageMin: 10, messageMax: 5000 };
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -66,74 +58,103 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  /**
+   * Fallback: open the visitor's email app with the message pre-filled
+   */
+  function openMailFallback(name, email, message) {
+    const subject = 'Portfolio enquiry from ' + name;
+    const body = message + '\n\n— ' + name + ' (' + email + ')';
+    window.location.href = 'mailto:pachankarh@gmail.com?subject=' +
+      encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
+  let isSubmitting = false;
+
+  function setStatus(type, text) {
+    formStatus.className = 'form-status' + (type ? ' ' + type : '');
+    formStatus.textContent = text || '';
+  }
+
+  function setLoading(loading) {
+    isSubmitting = loading;
+    submitBtn.disabled = loading;
+    submitBtn.setAttribute('aria-busy', loading ? 'true' : 'false');
+    btnText.textContent = loading ? 'Sending...' : 'Send Message';
+    btnIcon.textContent = loading ? '⏳' : '✉';
+  }
+
+  function validate(name, email, message) {
+    if (!name || !email || !message) return 'Please fill in all fields before sending.';
+    if (name.length > LIMITS.name) return 'Please keep your name under ' + LIMITS.name + ' characters.';
+    if (email.length > LIMITS.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'Please enter a valid email address.';
+    if (message.length < LIMITS.messageMin) return 'Please write a little more (at least ' + LIMITS.messageMin + ' characters).';
+    if (message.length > LIMITS.messageMax) return 'Please keep your message under ' + LIMITS.messageMax + ' characters.';
+    return '';
+  }
+
   contactForm.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (isSubmitting) return;            // block duplicate submissions
     playSound(500);
 
-    // --- Client-side validation ---
     const name = document.getElementById('form-name').value.trim();
     const email = document.getElementById('form-email').value.trim();
     const message = document.getElementById('form-message').value.trim();
 
-    if (!name || !email || !message) {
-      formStatus.className = 'form-status error';
-      formStatus.textContent = '⚠️ Please fill in all fields before sending.';
+    const problem = validate(name, email, message);
+    if (problem) {
+      setStatus('error', '⚠️ ' + problem);
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      formStatus.className = 'form-status error';
-      formStatus.textContent = '⚠️ Please enter a valid email address.';
+    // Spam trap: real visitors never fill the hidden field
+    const botcheck = contactForm.querySelector('[name="botcheck"]');
+    if (botcheck && botcheck.checked) return;
+
+    const accessKey = (window.PORTFOLIO_CONFIG || {}).web3formsAccessKey;
+    if (!accessKey) {
+      openMailFallback(name, email, message);
+      setStatus('success', '✉ Your email app has opened with your message ready — just press send.');
       return;
     }
 
-    // --- Check if EmailJS is configured ---
-    if (EMAILJS_CONFIG.serviceId === 'YOUR_SERVICE_ID') {
-      formStatus.className = 'form-status error';
-      formStatus.innerHTML = '⚠️ EmailJS not yet configured. Please set up your EmailJS credentials in <code>contact-form.js</code>.<br><br>See setup instructions at the top of the file.';
-      return;
-    }
-
-    // --- Loading state ---
-    submitBtn.disabled = true;
-    btnText.textContent = 'Sending...';
-    btnIcon.textContent = '⏳';
-    formStatus.className = 'form-status';
-    formStatus.style.display = 'none';
+    setLoading(true);
+    setStatus('', '');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      // Prepare template parameters for EmailJS
-      const templateParams = {
-        name: name,
-        email: email,
-        message: message,
-        reply_to: email    // So you can Reply directly to the sender
-      };
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: 'Portfolio enquiry from ' + name,
+          from_name: 'Portfolio contact form',
+          name: name,
+          email: email,
+          message: message,
+          botcheck: false
+        }),
+        signal: controller.signal
+      });
+      const result = await response.json().catch(() => ({}));
 
-      // Send email via EmailJS
-      const result = await emailjs.send(
-        EMAILJS_CONFIG.serviceId,
-        EMAILJS_CONFIG.templateId,
-        templateParams,
-        EMAILJS_CONFIG.publicKey
-      );
-
-      if (result.status === 200 || result.text === 'OK') {
-        formStatus.className = 'form-status success';
-        formStatus.textContent = '✅ Message sent successfully! I\'ll get back to you soon. 🚀';
+      if (response.ok && result.success) {
+        setStatus('success', '✅ Message sent successfully! I\'ll get back to you soon. 🚀');
         contactForm.reset();
         showFormToast('Message sent successfully! 🚀');
       } else {
-        throw new Error('Unexpected response from EmailJS');
+        throw new Error(result.message || ('HTTP ' + response.status));
       }
     } catch (err) {
-      console.error('EmailJS Error:', err);
-      formStatus.className = 'form-status error';
-      formStatus.textContent = '❌ Could not send message. Please email me directly at pachankarh@gmail.com';
+      console.error('Contact form error:', err);
+      const timedOut = err && err.name === 'AbortError';
+      setStatus('error', (timedOut ? '❌ The request timed out. ' : '❌ Could not send your message. ') +
+        'Please try again, email me at pachankarh@gmail.com or call +91 73979 81274');
     } finally {
-      submitBtn.disabled = false;
-      btnText.textContent = 'Send Message';
-      btnIcon.textContent = '✉';
+      clearTimeout(timer);
+      setLoading(false);
     }
   });
 

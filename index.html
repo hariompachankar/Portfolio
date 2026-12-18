@@ -15,7 +15,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="contact-form.css">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   :root{
     --bg: #0e0d14;
@@ -314,6 +313,7 @@ html{ scroll-behavior:smooth; font-size:16px; }
   }
 .learning-title{ font-family:'Fraunces', serif; font-weight:500; font-size:1.05rem; }
   .learning-desc{ color:var(--text-dim); font-size:0.85rem; margin-top:0.5rem; }
+  .services-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
 
   /* ---------- WORK ---------- */
   .work-grid{
@@ -1000,6 +1000,51 @@ footer{
   </div>
 </section>
 
+<section id="services">
+  <div class="section-inner">
+    <div class="eyebrow">// services</div>
+    <div class="learning-grid services-grid">
+
+      <div class="learning-card tilt-card reveal">
+        <div class="learning-status">web &amp; presence</div>
+        <div class="learning-title">Website Development &amp; Digital Presence</div>
+        <p class="learning-desc">Responsive website development, search engine optimization (SEO), and Google Business Profile setup and optimization.</p>
+      </div>
+
+      <div class="learning-card tilt-card reveal">
+        <div class="learning-status">software</div>
+        <div class="learning-title">Custom Software Development</div>
+        <p class="learning-desc">Custom business software, including attendance management, inventory management, and CRM systems.</p>
+      </div>
+
+      <div class="learning-card tilt-card reveal">
+        <div class="learning-status">ai</div>
+        <div class="learning-title">AI Solutions &amp; Chatbots</div>
+        <p class="learning-desc">AI-powered customer support, chatbot development, and AI-based business solutions.</p>
+      </div>
+
+      <div class="learning-card tilt-card reveal">
+        <div class="learning-status">automation</div>
+        <div class="learning-title">Business Process Automation</div>
+        <p class="learning-desc">WhatsApp automation, email automation, and automation of workflows and repetitive tasks.</p>
+      </div>
+
+      <div class="learning-card tilt-card reveal">
+        <div class="learning-status">social</div>
+        <div class="learning-title">Social Media Management</div>
+        <p class="learning-desc">Social media content management, brand growth, and strategic digital marketing.</p>
+      </div>
+
+      <div class="learning-card tilt-card reveal">
+        <div class="learning-status">collaboration</div>
+        <div class="learning-title">Technical Collaboration &amp; IT Solutions</div>
+        <p class="learning-desc">Custom integrations, tailored technology solutions, and technical implementation support.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <section id="skills">
   <div class="section-inner">
     <div class="eyebrow">// tools-of-the-trade</div>
@@ -1062,8 +1107,8 @@ footer{
 
       <div class="learning-card tilt-card reveal">
         <div class="learning-status">curious about</div>
-        <div class="learning-title">Ethical Hacking &amp; Emerging Tech</div>
-        <p class="learning-desc">Curious about ethical hacking and the technologies shaping the market, with a goal of continuously learning and expanding my skills.</p>
+        <div class="learning-title">Emerging Tech</div>
+        <p class="learning-desc">Curious about the technologies shaping the market, with a goal of continuously learning and expanding my skills.</p>
       </div>
 
       <div class="learning-card tilt-card reveal">
@@ -1146,12 +1191,12 @@ footer{
     <div class="eyebrow">// what-i-believe</div>
     <div class="testimonial-grid">
       <div class="reveal">
-        <p class="testimonial-quote">Good web design makes the next step feel natural — clear enough to guide people, and thoughtful enough to make them stay.</p>
-        <div class="testimonial-who"><span>My design principle</span> — clarity with purpose</div>
+        <p class="testimonial-quote">Technology should solve real problems — a clear website, the right software, or a smart automation that saves time and helps a business grow.</p>
+        <div class="testimonial-who"><span>My service principle</span> — solutions with purpose</div>
       </div>
       <div class="reveal">
-        <p class="testimonial-quote">Every new skill begins with curiosity. I am always ready to learn, build, improve, and try again.</p>
-        <div class="testimonial-who"><span>My learning mindset</span> — progress through practice</div>
+        <p class="testimonial-quote">From websites to AI and automation, I build what each business actually needs, then keep improving it until it truly works.</p>
+        <div class="testimonial-who"><span>My working approach</span> — built around your needs</div>
       </div>
     </div>
   </div>
@@ -1162,21 +1207,24 @@ footer{
     <div class="eyebrow">// contact</div>
     <h2 class="reveal">Have a project or entry role in mind? <em>Let's talk.</em></h2>
     <a href="mailto:pachankarh@gmail.com" class="contact-email reveal">pachankarh@gmail.com</a>
+    <br>
+    <a href="tel:+917397981274" class="contact-email reveal" style="margin-top:0.9rem;">+91 73979 81274</a>
 
     <!-- Mailbox Contact Form -->
     <form class="contact-form reveal" id="contact-form" novalidate>
       <div class="form-group">
         <label class="form-label" for="form-name">Your Name</label>
-        <input type="text" id="form-name" class="form-input" placeholder="John Doe" required>
+        <input type="text" id="form-name" name="name" autocomplete="name" class="form-input" placeholder="John Doe" maxlength="100" required>
       </div>
       <div class="form-group">
         <label class="form-label" for="form-email">Your Email</label>
-        <input type="email" id="form-email" class="form-input" placeholder="john@example.com" required>
+        <input type="email" id="form-email" name="email" autocomplete="email" class="form-input" placeholder="john@example.com" maxlength="254" required>
       </div>
       <div class="form-group">
         <label class="form-label" for="form-message">Message</label>
-        <textarea id="form-message" class="form-textarea" placeholder="Hi Hariom, I'd love to connect about..." required></textarea>
+        <textarea id="form-message" name="message" class="form-textarea" placeholder="Hi Hariom, I'd love to connect about..." minlength="10" maxlength="5000" required></textarea>
       </div>
+      <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit" class="form-submit" id="form-submit-btn">
         <span id="btn-text">Send Message</span>
         <span id="btn-icon">✉</span>
@@ -1188,7 +1236,6 @@ footer{
       <a href="https://github.com/hariompachankar" target="_blank" rel="noopener noreferrer">GitHub</a>
 <a href="https://www.linkedin.com/in/hariom-pachankar-242a15246" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a href="https://www.instagram.com/_harry_mh_16?igsh=NWQ2azl0bTdiaGs4" target="_blank" rel="noopener noreferrer">Instagram</a>
-      <a href="https://tryhackme.com/p/the.harry1603" target="_blank" rel="noopener noreferrer">TryHackMe</a>
       <a href="https://discord.com/" target="_blank" rel="noopener noreferrer">Discord</a>
     </div>
   </div>
@@ -1459,7 +1506,7 @@ I'm <span style="color:var(--teal)">Hariom Pachankar</span>, a passionate <span 
     'what do you|expertise|skills': () => `<span style="color:var(--amber)">▸ WHAT I DO</span>
 <span style="color:var(--teal)">🎨 Design & UI/UX:</span> Figma, Wireframing, Design Systems, Visual Hierarchy
 <span style="color:var(--teal)">💻 Frontend Dev:</span> React, TypeScript, Next.js, HTML5, CSS3, Tailwind, JavaScript (ES6+)
-<span style="color:var(--teal)">🔒 Security:</span> Linux, Bash, SOC Monitoring, Wireshark, TryHackMe, Git
+<span style="color:var(--teal)">🔒 Security:</span> Linux, Bash, SOC Monitoring, Wireshark, Git
 
 I love creating <span style="color:var(--amber)">interactive, beautiful, secure</span> digital experiences.`,
 
@@ -1480,9 +1527,9 @@ Always exploring new tech! 🔍`,
 
     'contact|email|reach': () => `<span style="color:var(--amber)">▸ GET IN TOUCH</span>
 📧 <span style="color:var(--teal)"><a href="mailto:pachankarh@gmail.com" style="color:var(--teal); text-decoration:underline;">pachankarh@gmail.com</a></span>
+📞 <span style="color:var(--teal)"><a href="tel:+917397981274" style="color:var(--teal); text-decoration:underline;">+91 73979 81274</a></span>
 🐙 GitHub: <span style="color:var(--teal)">github.com</span>
 💼 LinkedIn: <span style="color:var(--teal)">linkedin.com</span>
-🎮 TryHackMe: <span style="color:var(--teal)">tryhackme.com</span>
 💬 Discord: <span style="color:var(--teal)">hariom#</span>
 
 Let's collaborate! Feel free to reach out. 🚀`,
@@ -1490,7 +1537,7 @@ Let's collaborate! Feel free to reach out. 🚀`,
     'learning|learn': () => `<span style="color:var(--amber)">▸ ALWAYS LEARNING</span>
 <span style="color:var(--teal)">🏗️ Foundation:</span> Web Development & React mastery
 <span style="color:var(--teal)">🔒 Practicing:</span> Linux & Security fundamentals, SOC analysis
-<span style="color:var(--teal)">🧠 Curious about:</span> Ethical hacking, emerging tech, advanced security
+<span style="color:var(--teal)">🧠 Curious about:</span> Emerging tech, advanced security
 <span style="color:var(--teal)">🎨 Mastering:</span> Figma for design systems & wireframing
 
 Progress over perfection! 📈`,
@@ -1766,7 +1813,8 @@ function onStart(e) {
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 </script>
-<script src="contact-form.js"></script>
+<script src="config.js"></script>
+<script src="contact-form.js?v=3"></script>
 
 </body>
 </html>
