@@ -12,7 +12,7 @@
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 const REQUEST_TIMEOUT_MS = 15000;
-const LIMITS = { name: 100, email: 254, messageMin: 10, messageMax: 5000 };
+const LIMITS = { name: 100, email: 254, phoneDigitsMin: 7, phoneDigitsMax: 15, messageMin: 10, messageMax: 5000 };
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -61,9 +61,9 @@ document.addEventListener('DOMContentLoaded', function () {
   /**
    * Fallback: open the visitor's email app with the message pre-filled
    */
-  function openMailFallback(name, email, message) {
+  function openMailFallback(name, email, phone, message) {
     const subject = 'Portfolio enquiry from ' + name;
-    const body = message + '\n\n— ' + name + ' (' + email + ')';
+    const body = message + '\n\n— ' + name + ' (' + email + ', ' + phone + ')';
     window.location.href = 'mailto:pachankarh@gmail.com?subject=' +
       encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
@@ -83,10 +83,12 @@ document.addEventListener('DOMContentLoaded', function () {
     btnIcon.textContent = loading ? '⏳' : '✉';
   }
 
-  function validate(name, email, message) {
-    if (!name || !email || !message) return 'Please fill in all fields before sending.';
+  function validate(name, email, phone, message) {
+    if (!name || !email || !phone || !message) return 'Please fill in all fields before sending.';
     if (name.length > LIMITS.name) return 'Please keep your name under ' + LIMITS.name + ' characters.';
     if (email.length > LIMITS.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'Please enter a valid email address.';
+    const digits = phone.replace(/\D/g, '');
+    if (!/^\+?[0-9\s\-()]+$/.test(phone) || digits.length < LIMITS.phoneDigitsMin || digits.length > LIMITS.phoneDigitsMax) return 'Please enter a valid contact number.';
     if (message.length < LIMITS.messageMin) return 'Please write a little more (at least ' + LIMITS.messageMin + ' characters).';
     if (message.length > LIMITS.messageMax) return 'Please keep your message under ' + LIMITS.messageMax + ' characters.';
     return '';
@@ -99,9 +101,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const name = document.getElementById('form-name').value.trim();
     const email = document.getElementById('form-email').value.trim();
+    const phone = document.getElementById('form-phone').value.trim();
     const message = document.getElementById('form-message').value.trim();
 
-    const problem = validate(name, email, message);
+    const problem = validate(name, email, phone, message);
     if (problem) {
       setStatus('error', '⚠️ ' + problem);
       return;
@@ -113,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const accessKey = (window.PORTFOLIO_CONFIG || {}).web3formsAccessKey;
     if (!accessKey) {
-      openMailFallback(name, email, message);
+      openMailFallback(name, email, phone, message);
       setStatus('success', '✉ Your email app has opened with your message ready — just press send.');
       return;
     }
@@ -133,6 +136,7 @@ document.addEventListener('DOMContentLoaded', function () {
           from_name: 'Portfolio contact form',
           name: name,
           email: email,
+          phone: phone,
           message: message,
           botcheck: false
         }),
